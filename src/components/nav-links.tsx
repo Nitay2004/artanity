@@ -10,7 +10,7 @@ const navItems = [
   { label: "Wholesale", href: "#wholesale" },
 ];
 
-export function NavLinks() {
+export function NavLinks({ condensed = false }: { condensed?: boolean }) {
   const [active, setActive] = useState("");
 
   useEffect(() => {
@@ -44,14 +44,22 @@ export function NavLinks() {
             key={item.href}
             href={item.href}
             aria-current={isActive ? "location" : undefined}
-            className={`group relative py-1 text-sm transition-colors duration-150 ${
-              isActive ? "text-brown" : "text-brown/75 hover:text-brown"
+            className={`group relative whitespace-nowrap py-1 text-sm transition-colors duration-150 ${
+              condensed
+                ? isActive
+                  ? "text-white"
+                  : "text-white/80 hover:text-white"
+                : isActive
+                  ? "text-brown"
+                  : "text-brown/75 hover:text-brown"
             }`}
           >
             {item.label}
             <span
               aria-hidden="true"
-              className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-brown transition-transform duration-300 ease-out motion-reduce:transition-none ${
+              className={`absolute inset-x-0 -bottom-0.5 h-px origin-left transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                condensed ? "bg-white" : "bg-brown"
+              } ${
                 isActive
                   ? "scale-x-100"
                   : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"

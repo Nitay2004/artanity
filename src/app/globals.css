@@ -169,4 +169,23 @@
   .animate-plate-reveal {
     animation: none;
   }
+  .showcase-outer {
+    height: auto !important;
+  }
+  .showcase-sticky {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding-bottom: 4rem;
+  }
+  .showcase-track {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    transform: none !important;
+    padding-inline: 1.5rem !important;
+  }
+  .showcase-track > article {
+    width: 100% !important;
+    max-width: none !important;
+  }
 }
