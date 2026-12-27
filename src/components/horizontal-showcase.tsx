@@ -62,6 +62,11 @@ export function HorizontalShowcase() {
 
     const update = () => {
       frame = 0;
+      if (window.innerWidth < 768) {
+        track.style.transform = "";
+        progress.style.transform = "scaleX(1)";
+        return;
+      }
       const rect = outer.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       const ratio = Math.min(1, Math.max(0, -rect.top / travel));
@@ -90,18 +95,18 @@ export function HorizontalShowcase() {
     <section
       ref={outerRef}
       id="collections"
-      className="showcase-outer relative h-[320vh] scroll-mt-28"
+      className="showcase-outer relative scroll-mt-28 md:h-[320vh]"
     >
       <StitchLine />
-      <div className="showcase-sticky sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
-        <div className="container-artanity pt-10">
+      <div className="showcase-sticky flex flex-col justify-center overflow-x-clip py-12 md:sticky md:top-0 md:h-screen md:py-10">
+        <div className="container-artanity">
           <p className="section-label">
             <span className="tabular-nums text-accent">01</span> &nbsp;/&nbsp; Collections
           </p>
-          <h2 className="mt-3 font-display text-4xl font-medium leading-tight tracking-[-0.01em] sm:text-5xl">
+          <h2 className="mt-2 font-display text-3xl font-medium leading-tight tracking-[-0.01em] sm:text-4xl lg:text-5xl">
             Four categories, each finished by hand
           </h2>
-          <div className="mt-6 h-px w-full bg-border">
+          <div className="mt-4 h-px w-full bg-border">
             <div
               ref={progressRef}
               className="h-px w-full origin-left scale-x-0 bg-accent motion-reduce:scale-x-100"
@@ -109,13 +114,16 @@ export function HorizontalShowcase() {
           </div>
         </div>
 
-        <div ref={trackRef} className="showcase-track mt-10 flex gap-6 px-6 will-change-transform md:px-[max(1.5rem,calc((100vw-1280px)/2+1.5rem))]">
+        <div
+          ref={trackRef}
+          className="showcase-track mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-2 will-change-transform md:overflow-visible md:pb-0 md:px-[max(1.5rem,calc((100vw-1280px)/2+1.5rem))]"
+        >
           {collections.map((item, index) => (
             <article
               key={item.name}
-              className="w-[82vw] max-w-[620px] shrink-0 overflow-hidden rounded-xl border border-border bg-card sm:w-[62vw] lg:w-[46vw]"
+              className="w-[82vw] max-w-[560px] shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card sm:w-[62vw] lg:w-[42vw]"
             >
-              <div className="aspect-[16/10] overflow-hidden bg-secondary">
+              <div className="h-48 overflow-hidden bg-secondary sm:h-52 lg:h-56">
                 <Image
                   src={item.image}
                   alt={item.name}

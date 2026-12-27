@@ -33,37 +33,37 @@ export function SiteHeader() {
       </div>
 
       <div
-        className={`mx-auto transition-[max-width,margin,border-radius,background-color,border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none ${
+        className={`mx-auto transition-[max-width,margin,border-radius,background-color,border-color,box-shadow] duration-500 ease-out motion-reduce:transition-none ${
           condensed
-            ? "mt-2 max-w-fit rounded-lg border border-transparent bg-transparent shadow-none"
-            : "max-w-full rounded-none border-b border-brown/15 bg-brown-tint"
+            ? "mt-2 max-w-[520px] rounded-lg border border-transparent bg-transparent shadow-none"
+            : "max-w-[1920px] rounded-none border-b border-brown/15 bg-brown-tint"
         }`}
       >
         <div
-          className={`container-artanity items-center gap-4 transition-[height] duration-300 ease-out motion-reduce:transition-none ${
-            condensed
-              ? "flex h-12 justify-center px-4"
-              : "grid h-16 grid-cols-[1fr_auto_1fr]"
+          className={`container-artanity flex items-center justify-between gap-4 transition-[height,padding] duration-500 ease-out motion-reduce:transition-none ${
+            condensed ? "h-12 px-4" : "h-16"
           }`}
         >
           <Link
             href="/"
-            className={`col-start-1 justify-self-start font-display font-medium leading-none tracking-tight text-brown transition-[font-size,opacity] duration-300 ease-out motion-reduce:transition-none ${
+            className={`font-display font-medium leading-none tracking-tight text-brown transition-[max-width,opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
               condensed
-                ? "hidden text-[1.6rem]"
-                : "text-[1.9rem] opacity-100"
+                ? "pointer-events-none max-w-0 overflow-hidden opacity-0 -translate-x-2 text-[1.6rem]"
+                : "max-w-[200px] opacity-100 translate-x-0 text-[1.9rem]"
             }`}
           >
             artanity<span className="text-accent">.</span>
           </Link>
 
-          <div className={condensed ? "" : "col-start-2"}>
+          <div className="mx-auto">
             <NavLinks condensed={condensed} />
           </div>
 
           <div
-            className={`col-start-3 justify-self-end transition-opacity duration-200 motion-reduce:transition-none ${
-              condensed ? "hidden" : "opacity-100"
+            className={`transition-[max-width,opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+              condensed
+                ? "pointer-events-none max-w-0 overflow-hidden opacity-0 translate-x-2"
+                : "max-w-[140px] opacity-100 translate-x-0"
             }`}
           >
             <Button
