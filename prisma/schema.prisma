@@ -1,0 +1,329 @@
+// artanity database schema
+// All money fields are integers in paise (INR): Rs. 1 = 100 paise.
+// Razorpay also uses paise, so no conversion rounding issues later.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Catalogue ----------
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id               String          @id @default(cuid())
+  categoryId       String
+  category         Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name             String
+  slug             String          @unique
+  shortDescription String?
+  description      String
+  materials        String[]        @default([])
+  dimensions       String?
+  careInstructions String?
+  images           String[]        @default([])
+  // Base retail price in paise (custom options add their priceDelta on top)
+  basePrice        Int
+  compareAtPrice   Int?
+  stock            Int             @default(0)
+  madeToOrder      Boolean          @default(false)
+  leadTimeDays     Int?
+  isCustomizable   Boolean          @default(false)
+  isFeatured       Boolean         @default(false)
+  isActive         Boolean         @default(true)
+  wholesaleEnabled Boolean         @default(true)
+  // Minimum order quantity per line for wholesale buyers
+  wholesaleMoq     Int             @default(1)
+  options          ProductOption[]
+  wholesaleTiers   WholesaleTier[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([categoryId, isActive])
+  @@map("products")
+}
+
+// Customisation group on the product page, e.g. "Finish" (CHOICE) or "Monogram" (TEXT)
+model ProductOption {
+  id         String         @id @default(cuid())
+  productId  String
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  kind       OptionKind
+  required   Boolean        @default(false)
+  // Flat extra charge in paise for TEXT options (e.g. monogramming fee)
+  priceDelta Int            @default(0)
+  maxLength  Int?
+  sortOrder  Int            @default(0)
+  isActive   Boolean        @default(true)
+  choices    OptionChoice[]
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@unique([productId, name])
+  @@map("product_options")
+}
+
+model OptionChoice {
+  id         String        @id @default(cuid())
+  optionId   String
+  option     ProductOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  label      String
+  priceDelta Int           @default(0)
+  swatchHex  String?
+  imageUrl   String?
+  sortOrder  Int           @default(0)
+  isActive   Boolean       @default(true)
+
+  @@unique([optionId, label])
+  @@map("option_choices")
+}
+
+// Tiered wholesale pricing, e.g. minQuantity 10 -> unitPrice X, minQuantity 25 -> unitPrice Y
+model WholesaleTier {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  minQuantity Int
+  unitPrice   Int
+
+  @@unique([productId, minQuantity])
+  @@map("wholesale_tiers")
+}
+
+// ---------- Users, custom auth (later) & wholesale approval ----------
+
+model User {
+  id                String            @id @default(cuid())
+  email             String            @unique
+  passwordHash      String?
+  name              String?
+  phone             String?
+  role              UserRole          @default(CUSTOMER)
+  wholesaleProfile  WholesaleProfile?
+  addresses         Address[]
+  cart              Cart?
+  orders            Order[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@map("users")
+}
+
+model WholesaleProfile {
+  id             String          @id @default(cuid())
+  userId         String          @unique
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName   String
+  gstin          String?
+  contactPhone   String?
+  businessCity   String?
+  businessState  String?
+  status         WholesaleStatus @default(PENDING)
+  approvedAt     DateTime?
+  notes          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@map("wholesale_profiles")
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?
+  fullName   String
+  phone      String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String   @default("IN")
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ---------- Cart (guest cookie cart or logged-in user cart) ----------
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String?    @unique
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestToken String?   @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id              String   @id @default(cuid())
+  cartId          String
+  cart            Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity        Int      @default(1)
+  // Canonical string of chosen option values so identical customisations merge in the cart
+  optionsKey      String   @default("")
+  // Display snapshot: [{ optionId, name, choiceId?, label?, text?, priceDelta }]
+  selectedOptions Json?
+  // Unit price in paise including options (revalidated from DB at checkout)
+  unitPrice       Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([cartId, productId, optionsKey])
+  @@map("cart_items")
+}
+
+// ---------- Orders & payments (Razorpay wired later) ----------
+
+model Order {
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  userId            String?
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type              OrderType     @default(RETAIL)
+  status            OrderStatus   @default(PENDING)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentMethod     PaymentMethod?
+  email             String
+  phone             String
+  // Snapshot of the delivery address at the time of order
+  shippingAddress   Json
+  subtotal          Int
+  discount          Int           @default(0)
+  shippingFee       Int           @default(0)
+  total             Int
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?
+  customerNote      String?
+  giftNote          String?
+  items             OrderItem[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  // Snapshots so order history stays accurate even if a product is renamed or removed
+  productName     String
+  productSlug     String
+  imageUrl        String?
+  quantity        Int
+  unitPrice       Int
+  selectedOptions Json?
+
+  @@map("order_items")
+}
+
+// ---------- Custom & wholesale enquiries from the landing page ----------
+
+model Enquiry {
+  id           String        @id @default(cuid())
+  type         EnquiryType   @default(GENERAL)
+  name         String
+  email        String
+  phone        String?
+  businessName String?
+  message      String
+  status       EnquiryStatus @default(NEW)
+  createdAt    DateTime      @default(now())
+
+  @@map("enquiries")
+}
+
+// ---------- Enums ----------
+
+enum OptionKind {
+  CHOICE
+  TEXT
+}
+
+enum UserRole {
+  CUSTOMER
+  WHOLESALE
+  ADMIN
+}
+
+enum WholesaleStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderType {
+  RETAIL
+  WHOLESALE
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  RAZORPAY
+  COD
+  BANK_TRANSFER
+}
+
+enum EnquiryType {
+  CUSTOM
+  WHOLESALE
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}

@@ -9,6 +9,7 @@ import { StitchLine } from "@/components/stitch-line";
 
 type CollectionItem = {
   name: string;
+  slug: string;
   description: string;
   detail: string;
   image: string;
@@ -17,6 +18,7 @@ type CollectionItem = {
 const collections: CollectionItem[] = [
   {
     name: "Custom purses",
+    slug: "custom-purses",
     description:
       "Saddle-stitched shoulder bags and evening clutches in vegetable-tanned leather, finished to your colour and initials.",
     detail: "Finish and monogram options",
@@ -24,6 +26,7 @@ const collections: CollectionItem[] = [
   },
   {
     name: "Handbags",
+    slug: "handbags",
     description:
       "Structured totes and everyday carry in small-batch leather and handloom fabric, built for years of use.",
     detail: "Small-batch runs",
@@ -31,6 +34,7 @@ const collections: CollectionItem[] = [
   },
   {
     name: "Stationery",
+    slug: "stationery",
     description:
       "Handbound journals with cotton-rag pages, desk notebooks, turned wooden pens and wax-seal letter kits.",
     detail: "Cover cloth and embossing",
@@ -38,6 +42,7 @@ const collections: CollectionItem[] = [
   },
   {
     name: "Handcrafted gifts",
+    slug: "handcrafted-gifts",
     description:
       "Keepsake boxes, curated hampers and engraved trays finished with a fabric ribbon and a handwritten card.",
     detail: "Gift notes and ribbon choices",
@@ -146,7 +151,7 @@ export function HorizontalShowcase() {
                     variant="outline"
                     className="shrink-0 rounded-md border-brown/30 bg-transparent text-brown hover:bg-brown hover:text-[#f7f4ee]"
                   >
-                    <Link href="#contact">
+                    <Link href={`/shop?category=${item.slug}`}>
                       Shop now <ArrowRight className="size-3.5" />
                     </Link>
                   </Button>
