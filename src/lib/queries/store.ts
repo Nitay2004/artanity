@@ -1,6 +1,8 @@
+import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 export async function getStoreCategories() {
+  await io();
   return prisma.category.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -8,10 +10,13 @@ export async function getStoreCategories() {
 }
 
 export async function getStoreProducts(categorySlug?: string) {
+  await io();
   return prisma.product.findMany({
     where: {
       isActive: true,
-      ...(categorySlug ? { category: { slug: categorySlug, isActive: true } } : {}),
+      category: categorySlug
+        ? { slug: categorySlug, isActive: true }
+        : { isActive: true },
     },
     include: {
       category: {

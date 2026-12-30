@@ -37,6 +37,9 @@ yarn-error.log*
 # prisma generated client
 /src/generated
 
+# locally uploaded admin images
+/public/uploads
+
 # vercel
 .vercel
 
